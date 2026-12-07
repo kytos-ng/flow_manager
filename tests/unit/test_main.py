@@ -1477,7 +1477,9 @@ class TestMain:
         self.napp.controller.loop = asyncio.get_running_loop()
         payload = {"force": "true"}
 
-        responses = await self.api_client.post(f"{self.base_endpoint}/delete", json=payload)
+        responses = await self.api_client.post(
+            f"{self.base_endpoint}/delete", json=payload
+        )
         assert responses.status_code == 400
         assert "doesn't have any flows" in responses.json()["description"]
 
@@ -1486,13 +1488,16 @@ class TestMain:
         self.napp.controller.loop = asyncio.get_running_loop()
         payload = {"flows": "mocked"}
 
-        responses = await self.api_client.post(f"{self.base_endpoint}/delete", json=payload)
+        responses = await self.api_client.post(
+            f"{self.base_endpoint}/delete", json=payload
+        )
         assert responses.status_code == 400
         assert "should be a list" in responses.json()["description"]
 
     async def test_post_by_switch_flows_string_error(self):
+        """Test POST for flows_by_switch when flows is a string."""
         self.napp.controller.loop = asyncio.get_running_loop()
-        payload = {"00:00:00:00:00:00:00:01": {"flows": 'x'}}
+        payload = {"00:00:00:00:00:00:00:01": {"flows": "x"}}
         url = f"{self.base_endpoint}/flows_by_switch"
         responses = await self.api_client.post(url, json=payload)
         assert responses.status_code == 400
