@@ -812,7 +812,9 @@ class Main(KytosNApp):
                 result = "The request body doesn't have any flows"
                 raise HTTPException(400, detail=result)
             if not isinstance(flows_dict["flows"], list):
-                msg = f"flows should be a list not a {type(flows_dict['flows'])}"
+                msg = (
+                    f"flows should be a list not a {type(flows_dict['flows']).__name__}"
+                )
                 raise HTTPException(400, detail=msg)
             try:
                 validate_cookies_and_masks(flows, command)
@@ -973,11 +975,11 @@ class Main(KytosNApp):
                 result = "The content of the switch should be an object."
                 raise HTTPException(400, detail=result)
             flows = switch_content.get("flows", [])
+            if not isinstance(flows, list):
+                result = f"flows should be a list instead is a {type(flows).__name__}"
+                raise HTTPException(400, detail=result)
             if not any(flows):
                 result = f"The switch {dpid} in the request body doesn't have any flows"
-                raise HTTPException(400, detail=result)
-            if not isinstance(flows, list):
-                result = f"flows should be a list instead is a {type(flows)}"
                 raise HTTPException(400, detail=result)
             try:
                 validate_cookies_and_masks(flows, command)
