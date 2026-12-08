@@ -435,7 +435,7 @@ class TestMain:
         response = await self.api_client.post(
             f"{self.base_endpoint}/flows_by_switch", json=flows_by_switch
         )
-        assert response.status_code == 202
+        assert response.status_code == 202, response.text
         args1, args2 = mock_install_flows.call_args
         assert args1[0] == "add"
         assert args1[1] == flows_by_switch
@@ -1471,3 +1471,34 @@ class TestMain:
         sws, ids = self.napp._get_switches_from_request_by_switch(content_dict, "add")
         assert sws == [self.switch_01]
         assert ids == ["00:00:00:00:00:00:00:01"]
+
+    async def test_delete_with_not_flows(self):
+        """Test delete with a payload with no flows."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        payload = {"force": "true"}
+
+        responses = await self.api_client.post(
+            f"{self.base_endpoint}/delete", json=payload
+        )
+        assert responses.status_code == 400
+        assert "doesn't have any flows" in responses.json()["description"]
+
+    async def test_delete_with_flows_string(self):
+        """Test delete with payload flows as string."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        payload = {"flows": "mocked"}
+
+        responses = await self.api_client.post(
+            f"{self.base_endpoint}/delete", json=payload
+        )
+        assert responses.status_code == 400
+        assert "should be a list" in responses.json()["description"]
+
+    async def test_post_by_switch_flows_string_error(self):
+        """Test POST for flows_by_switch when flows is a string."""
+        self.napp.controller.loop = asyncio.get_running_loop()
+        payload = {"00:00:00:00:00:00:00:01": {"flows": "x"}}
+        url = f"{self.base_endpoint}/flows_by_switch"
+        responses = await self.api_client.post(url, json=payload)
+        assert responses.status_code == 400
+        assert "should be a list" in responses.json()["description"]

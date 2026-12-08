@@ -11,6 +11,7 @@ Fixed
 =====
 - Purged xids from flow mods error dict to avoid unbounded growth
 - Prune _flow_mods_sent dict after using the xid to cut memory usage
+- ``DELETE v2/flows``, ``POST v2/delete`` and ``POST v2/flows_by_switch`` no longer crash NApp when ``flows`` is not an array.
 
 [2025.2.0] - 2026-02-02
 ***********************
